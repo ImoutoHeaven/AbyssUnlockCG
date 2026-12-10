@@ -93,4 +93,30 @@ public class UnlockPolicyTests
     {
         Assert.False(UnlockPolicy.ShouldShowNtrBlock(isNtr: false, ignoreNtrBlockEnabled: false));
     }
+
+    // ---- 活动剧情回放 ----
+
+    [Theory]
+    [InlineData(true, false, false, true, false)]
+    [InlineData(true, true, true, true, false)]
+    [InlineData(false, true, true, true, true)]
+    [InlineData(false, true, false, false, false)]
+    [InlineData(false, false, true, false, false)]
+    public void 活动剧情回放_仅对游戏原锁定条目执行本地解锁与登记(
+        bool gameUnlocked,
+        bool eventStoryUnlockEnabled,
+        bool novelReadBypassEnabled,
+        bool expectedUnlocked,
+        bool expectedRecord)
+    {
+        Assert.Equal(
+            expectedUnlocked,
+            UnlockPolicy.IsEventStoryUnlocked(gameUnlocked, eventStoryUnlockEnabled, novelReadBypassEnabled));
+        Assert.Equal(
+            expectedRecord,
+            UnlockPolicy.ShouldRecordLocallyUnlockedEventStory(
+                gameUnlocked,
+                eventStoryUnlockEnabled,
+                novelReadBypassEnabled));
+    }
 }

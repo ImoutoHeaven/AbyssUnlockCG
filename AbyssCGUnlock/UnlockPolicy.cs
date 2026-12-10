@@ -43,4 +43,18 @@ public static class UnlockPolicy
     /// <summary>NTR 屏蔽块是否应显示：IsNtr 且未启用「无视屏蔽」。</summary>
     public static bool ShouldShowNtrBlock(bool isNtr, bool ignoreNtrBlockEnabled)
         => isNtr && !ignoreNtrBlockEnabled;
+
+    /// <summary>活动剧情回放最终展示状态：已合法解锁或同时启用了活动剧情本地解锁与 NovelRead 绕过。</summary>
+    public static bool IsEventStoryUnlocked(
+        bool gameUnlocked,
+        bool eventStoryUnlockEnabled,
+        bool novelReadBypassEnabled)
+        => gameUnlocked || (eventStoryUnlockEnabled && novelReadBypassEnabled);
+
+    /// <summary>仅对游戏原本锁定的活动剧情执行本地解锁并登记，避免干扰已合法解锁条目的初回报酬。</summary>
+    public static bool ShouldRecordLocallyUnlockedEventStory(
+        bool gameUnlocked,
+        bool eventStoryUnlockEnabled,
+        bool novelReadBypassEnabled)
+        => !gameUnlocked && eventStoryUnlockEnabled && novelReadBypassEnabled;
 }

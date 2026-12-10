@@ -24,8 +24,26 @@ internal static class NovelReadBypassPatch
         nameof(NovelApiDataStore.RequestAsync),
         new[] { typeof(NovelType), typeof(long), typeof(Il2CppSystem.Threading.CancellationToken) });
 
-    internal static bool ShouldBypass(bool enabled, int novelType) => enabled &&
-        (novelType == (int)NovelType.Character || novelType == (int)NovelType.CharacterSkin);
+    internal static bool ShouldBypass(bool enabled, int novelType) =>
+        ShouldBypass(enabled, novelType, eventStoryUnlockEnabled: false, isLocallyUnlockedEventStory: false);
+
+    internal static bool ShouldBypass(
+        bool enabled,
+        int novelType,
+        bool eventStoryUnlockEnabled,
+        bool isLocallyUnlockedEventStory)
+    {
+        if (!enabled)
+            return false;
+
+        if (novelType == (int)NovelType.Character || novelType == (int)NovelType.CharacterSkin)
+            return true;
+
+        if (novelType == (int)NovelType.Event || novelType == (int)NovelType.Other)
+            return eventStoryUnlockEnabled && isLocallyUnlockedEventStory;
+
+        return false;
+    }
 
     internal static unsafe void Install(MethodBase target)
     {
@@ -66,7 +84,12 @@ internal static class NovelReadBypassPatch
 
     private static (byte[] Bytes, object Root) CreateLocalResult(int novelType, long novelId)
     {
-        if (!ShouldBypass(PluginConfig.EnableNovelReadBypass.Value, novelType))
+        var isLocallyUnlockedEventStory = LocalEventStoryRegistry.IsLocallyUnlocked(novelType, novelId);
+        if (!ShouldBypass(
+                PluginConfig.EnableNovelReadBypass.Value,
+                novelType,
+                PluginConfig.EnableEventStoryUnlock.Value,
+                isLocallyUnlockedEventStory))
         {
             CgUnlockPlugin.LogSource.LogInfo(
                 $"[CGUnlock trace] NovelRead API pass-through: type={(NovelType)novelType}, novelId={novelId}");

@@ -24,6 +24,90 @@ public sealed class NovelReadNativeBridgeTests
     }
 
     [Theory]
+    [InlineData(true, 2, true, true, true)]
+    [InlineData(true, 7, true, true, true)]
+    [InlineData(true, 2, true, false, false)]
+    [InlineData(true, 7, true, false, false)]
+    [InlineData(true, 2, false, true, false)]
+    [InlineData(false, 2, true, true, false)]
+    [InlineData(true, 1, true, true, false)]
+    [InlineData(true, 4, true, true, false)]
+    [InlineData(true, 6, true, true, false)]
+    [InlineData(true, 3, false, false, true)]
+    [InlineData(true, 5, false, false, true)]
+    public void Event_and_other_stories_bypass_only_when_locally_unlocked(
+        bool novelReadBypassEnabled,
+        int novelType,
+        bool eventStoryUnlockEnabled,
+        bool isLocallyUnlockedEventStory,
+        bool expected)
+    {
+        Assert.Equal(
+            expected,
+            NovelReadBypassPatch.ShouldBypass(
+                novelReadBypassEnabled,
+                novelType,
+                eventStoryUnlockEnabled,
+                isLocallyUnlockedEventStory));
+    }
+
+    [Fact]
+    public void Local_event_story_registry_tracks_and_clears_entries()
+    {
+        LocalEventStoryRegistry.Clear();
+        try
+        {
+            Assert.False(LocalEventStoryRegistry.IsLocallyUnlocked(2, 10300050201L));
+            Assert.True(LocalEventStoryRegistry.Record(2, 10300050201L));
+            Assert.False(LocalEventStoryRegistry.Record(2, 10300050201L));
+            Assert.True(LocalEventStoryRegistry.IsLocallyUnlocked(2, 10300050201L));
+            Assert.False(LocalEventStoryRegistry.IsLocallyUnlocked(7, 10300050201L));
+
+            LocalEventStoryRegistry.Clear();
+            Assert.False(LocalEventStoryRegistry.IsLocallyUnlocked(2, 10300050201L));
+        }
+        finally
+        {
+            LocalEventStoryRegistry.Clear();
+        }
+    }
+
+    [Fact]
+    public void Local_event_story_registry_remove_evicts_entry_and_stops_bypass()
+    {
+        LocalEventStoryRegistry.Clear();
+        try
+        {
+            const int novelType = 2;
+            const long novelId = 10300050201L;
+
+            Assert.False(LocalEventStoryRegistry.Remove(novelType, novelId));
+            Assert.True(LocalEventStoryRegistry.Record(novelType, novelId));
+            Assert.True(LocalEventStoryRegistry.IsLocallyUnlocked(novelType, novelId));
+            Assert.True(
+                NovelReadBypassPatch.ShouldBypass(
+                    true,
+                    novelType,
+                    true,
+                    LocalEventStoryRegistry.IsLocallyUnlocked(novelType, novelId)));
+
+            Assert.True(LocalEventStoryRegistry.Remove(novelType, novelId));
+            Assert.False(LocalEventStoryRegistry.Remove(novelType, novelId));
+            Assert.False(LocalEventStoryRegistry.IsLocallyUnlocked(novelType, novelId));
+            Assert.False(
+                NovelReadBypassPatch.ShouldBypass(
+                    true,
+                    novelType,
+                    true,
+                    LocalEventStoryRegistry.IsLocallyUnlocked(novelType, novelId)));
+        }
+        finally
+        {
+            LocalEventStoryRegistry.Clear();
+        }
+    }
+
+    [Theory]
     [InlineData(0)]
     [InlineData(0x12345678)]
     [InlineData(0x1234567887654321L)]

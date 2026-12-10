@@ -37,6 +37,9 @@ internal static class PluginConfig
     /// <summary>动态注册下载缓存角色皮肤，并在客户端本地换装和持久化。</summary>
     internal static ConfigEntry<bool> EnableLocalCharacterSkinChange = null!;
 
+    /// <summary>本地解锁活动剧情回放（剧情活动/镜影回廊/特别强化训练/其他）中的未解锁章节。</summary>
+    internal static ConfigEntry<bool> EnableEventStoryUnlock = null!;
+
     internal static void Initialize(BasePlugin plugin)
     {
         EnableSkinStoryUnlock = plugin.Config.Bind(
@@ -98,5 +101,11 @@ internal static class PluginConfig
             nameof(EnableLocalCharacterSkinChange),
             true,
             "从下载 Master 缓存动态注册已发布角色皮肤；换装确认仅写入按账号与角色隔离的本地状态，并持久化到 BepInEx/cache/AbyssCGUnlock；同步立绘/SD 像素预览，不调用服务端换装 API。");
+
+        EnableEventStoryUnlock = plugin.Config.Bind(
+            "Library",
+            nameof(EnableEventStoryUnlock),
+            true,
+            "本地解锁活动剧情回放（剧情活动/镜影回廊/特别强化训练/其他）中未解锁的活动与其他剧情；仅对原本锁定的条目放行本地播放并拦截其 NovelRead API，已合法解锁的条目仍正常请求服务端以保留初回报酬。需与 EnableNovelReadBypass 同时启用。");
     }
 }

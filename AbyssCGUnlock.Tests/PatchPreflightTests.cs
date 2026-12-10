@@ -84,9 +84,25 @@ public sealed class PatchPreflightTests
 
         var plan = PatchManager.PreflightTargets();
 
-        Assert.Equal(25, plan.TargetCount);
+        Assert.Equal(26, plan.TargetCount);
         Assert.Empty(plan.Failures);
-        Assert.Equal(25, plan.Installers.Count);
+        Assert.Equal(26, plan.Installers.Count);
+    }
+
+    [Fact]
+    public void Event_story_unlock_targets_the_current_event_list_content_view()
+    {
+        RegisterGameProxyResolution();
+
+        var target = EventStoryUnlockPatch.TargetMethod();
+
+        Assert.Equal(
+            "Project.Library.EventStory.LibraryEventNovelListContentView",
+            target.DeclaringType!.FullName);
+        Assert.Equal("UpdateView", target.Name);
+        Assert.Equal(
+            "Project.Library.EventStory.LibraryEventNovelModel",
+            Assert.Single(target.GetParameters()).ParameterType.FullName);
     }
 
     [Fact]

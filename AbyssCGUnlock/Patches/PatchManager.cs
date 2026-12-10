@@ -184,6 +184,13 @@ internal static class PatchManager
             static (harmony, target) => harmony.Patch(
                 target,
                 prefix: new HarmonyMethod(typeof(SkinChangePopupLocalPatch), nameof(SkinChangePopupLocalPatch.PrefixConfirm)))),
+        new PatchRegistration(
+            nameof(EventStoryUnlockPatch) + "." + nameof(EventStoryUnlockPatch.TargetMethod),
+            EventStoryUnlockPatch.TargetMethod,
+            static (harmony, target) => harmony.Patch(
+                target,
+                prefix: new HarmonyMethod(typeof(EventStoryUnlockPatch), nameof(EventStoryUnlockPatch.Prefix)),
+                finalizer: new HarmonyMethod(typeof(EventStoryUnlockPatch), nameof(EventStoryUnlockPatch.Finalizer)))),
     };
 
     internal static PreflightResult PreflightTargets() => CheckTargetResolvers(GetRegistrations());
@@ -266,6 +273,7 @@ internal static class PatchManager
         }
         finally
         {
+            LocalEventStoryRegistry.Clear();
             _harmony?.UnpatchSelf();
             _harmony = null!;
         }
